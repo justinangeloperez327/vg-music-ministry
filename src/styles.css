@@ -48,7 +48,8 @@ h3 { font-size: 1.25rem; font-weight: 750; }
 a { color: inherit; }
 small { font-size: 0.875rem; }
 .wrap { width: 100%; max-width: 1160px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 32px); }
-.loading { padding-block: 64px; }
+.loading { display: grid; justify-items: start; gap: 16px; padding-block: 64px; }
+.saved { padding-block: 0 32px; color: var(--soft); font-size: 0.9375rem; }
 
 /* Controls */
 button, input, select, textarea { font: inherit; color: inherit; }

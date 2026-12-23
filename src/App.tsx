@@ -59,12 +59,16 @@ export function App({ saved }: { saved: Partial<Ui> }) {
   const [view, setView] = useState(viewFromHash);
   const [now, setNow] = useState(() => new Date());
   const [ui, setUi] = useState<Ui>({ panel: null, layout: 'list', who: '', ...saved });
+  const [shared, setShared] = useState<boolean | null>(null);
   const store = useRef<Store | null>(null);
   const latestUi = useRef(ui);
   latestUi.current = ui;
 
   useEffect(() => {
-    void openStore({ data: (d) => setData(upgrade(d)), problem: setProblem }).then((s) => (store.current = s));
+    void openStore({ data: (d) => setData(upgrade(d)), problem: setProblem }).then((s) => {
+      store.current = s;
+      setShared(s?.shared ?? null);
+    });
     window.claude?.hot?.snapshot?.(() => latestUi.current);
     const onHash = () => setView(viewFromHash());
     const clock = setInterval(() => setNow(new Date()), 60_000);
@@ -95,8 +99,9 @@ export function App({ saved }: { saved: Partial<Ui> }) {
 
   if (!data) {
     return (
-      <main className="wrap loading" aria-busy="true">
-        <p>{problem ?? 'Loading the schedule…'}</p>
+      <main className="wrap loading" aria-busy={!problem}>
+        <p role="status">{problem ?? 'Loading the schedule…'}</p>
+        {problem && <button type="button" onClick={() => location.reload()}>Try again</button>}
       </main>
     );
   }
@@ -215,6 +220,14 @@ export function App({ saved }: { saved: Partial<Ui> }) {
           <p>The sample members, services and time away are invented. Anything you added stays when you clear them.</p>
           <button type="button" onClick={() => void clearSample()}>Clear sample data</button>
         </footer>
+      )}
+
+      {shared !== null && (
+        <p className="wrap saved">
+          {shared
+            ? 'Changes save to the shared schedule.'
+            : 'Changes save in this browser only. Other devices won’t see them.'}
+        </p>
       )}
 
       {openService && (

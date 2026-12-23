@@ -4,6 +4,8 @@ import { EMPTY, type Collection, type Data, type Item } from './model';
  * Where the schedule is saved.
  *
  * - Hosted as a Claude artifact, everyone the page is shared with uses one database.
+ *   If it can't be reached the app doesn't open, because a separate copy on this
+ *   device would look like the real schedule while its changes went nowhere.
  * - Anywhere else, it stays in this browser's localStorage.
  *
  * To add a server later, write another function that returns a Store.
@@ -45,11 +47,16 @@ declare global {
   }
 }
 
-export async function openStore(listener: Listener): Promise<Store> {
-  if (window.claude?.use) {
-    const db = (await window.claude.use('db').catch(() => null)) as Db | null;
+const onClaude = () =>
+  Boolean(window.claude) || location.hostname.endsWith('claudeusercontent.com');
+
+/** Null when the shared schedule can't be reached. The listener has been told why. */
+export async function openStore(listener: Listener): Promise<Store | null> {
+  if (onClaude()) {
+    const db = (await window.claude?.use?.('db').catch(() => null)) as Db | null | undefined;
     if (db) return sharedStore(db, listener);
-    listener.problem('The shared schedule can’t be reached, so changes are saved on this device only. Sign in to Claude and reload to use the shared one.');
+    listener.problem('The schedule can’t be reached. Open this app in Claude while signed in to the account that owns it, then try again.');
+    return null;
   }
   return deviceStore(listener);
 }
