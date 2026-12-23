@@ -259,6 +259,48 @@ button.tag { padding-block: 8px; text-align: start; }
 .sample p { flex: 1 1 20rem; font-size: 0.9375rem; }
 .sample button { color: var(--ink); }
 
+/* Table: dates down the side, roles across the top */
+.roster-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 20px 12px; }
+.roster-head select { width: auto; font-weight: 600; }
+.roster-scroll {
+  max-height: 85vh;
+  max-height: 85dvh;
+  max-width: 1760px;
+  margin-inline: auto;
+  overflow: auto;
+  border-block: 1px solid var(--line);
+}
+.roster { min-width: 100%; border-collapse: separate; border-spacing: 0; }
+.roster th, .roster td { padding: 0; border: solid var(--line); border-width: 0 1px 1px 0; text-align: start; }
+.roster thead th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: 10px 12px;
+  border-color: #ffffff33;
+  background: var(--curtain);
+  color: #fff;
+  white-space: nowrap;
+}
+.roster td { min-width: 156px; }
+.roster .day-col, .roster .time-col { position: sticky; z-index: 1; background: var(--bg); }
+.roster .day-col { left: 0; width: 76px; min-width: 76px; max-width: 76px; }
+.roster .time-col { left: 76px; width: 116px; min-width: 116px; }
+.roster thead .day-col, .roster thead .time-col { z-index: 3; background: var(--curtain); }
+.roster tbody .day-col { padding: 10px 12px; vertical-align: top; }
+.roster .day-col b { display: block; font: 850 1.75rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.roster .day-col span { color: var(--soft); font-weight: 600; }
+.roster tbody:not(:last-child) tr:last-child > *, .roster tbody:not(:last-child) .day-col { border-bottom: 2px solid var(--edge); }
+.roster .time-col button { width: 100%; border: 0; border-radius: 0; padding: 6px 12px; font-size: 0.9375rem; line-height: 1.3; text-align: start; }
+.roster .time-col span { display: block; color: var(--soft); font-weight: 400; }
+.roster select { height: 100%; min-height: 48px; padding-inline: 12px 4px; border: 0; border-radius: 0; background: transparent; font-weight: 600; }
+.roster select.open { color: var(--soft); font-weight: 400; }
+.roster select:hover { background: var(--blush); }
+.roster select:focus-visible, .roster button:focus-visible { outline-offset: -3px; }
+.roster option, .roster optgroup { background: var(--bg); color: var(--ink); }
+.roster select.conflict { background: var(--brass); color: var(--floor-ink); }
+.roster .none-here { background: var(--blush); }
+
 /* Panels */
 dialog {
   width: min(520px, 100%);
@@ -345,6 +387,13 @@ dialog > .field { margin-top: 24px; }
 }
 
 @media (max-width: 720px) {
+  .top nav { gap: 16px; }
+  .top nav a { white-space: nowrap; }
+  .roster-head select { flex: 1 0 100%; }
+  .roster .day-col { width: 56px; min-width: 56px; max-width: 56px; }
+  .roster tbody .day-col, .roster thead .day-col { padding-inline: 8px; }
+  .roster .time-col { left: 56px; width: 102px; min-width: 102px; }
+  .roster thead .time-col, .roster .time-col button { padding-inline: 8px; }
   .hero-text { grid-template-columns: 1fr; padding-block: 20px 24px; }
   .hero-text p, .hero-text button { grid-row: auto; grid-column: auto; justify-self: start; }
   .hero-text button { margin-top: 8px; }
@@ -374,5 +423,7 @@ dialog > .field { margin-top: 24px; }
   .dialog-head { margin-inline: -16px; padding-inline: 16px 4px; }
 }
 @media (max-width: 350px) {
+  .top nav { gap: 11px; }
+  .top nav a { font-size: 0.9375rem; }
   .spot strong { font-size: 0.75rem; letter-spacing: -0.03em; }
 }

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { Actions } from './App';
 import { DeleteButton, Dialog } from './Dialog';
+import { MemberSelect } from './MemberSelect';
 import {
   conflictsFor,
   formatDate,
@@ -127,17 +128,8 @@ function SlotRow({ slot, service, data, onAssign, onRemove }: {
   onRemove?: () => void;
 }) {
   const id = useId();
-  const people = [...data.members]
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((m) => ({ ...m, conflicts: conflictsFor(m.id, service, data) }));
-  const free = people.filter((m) => m.conflicts.length === 0);
-  const groups = [
-    ['Free for this role', free.filter((m) => m.roles.includes(slot.role))],
-    ['Can’t serve', people.filter((m) => m.conflicts.length > 0 && m.roles.includes(slot.role))],
-    ['Free, other roles', free.filter((m) => !m.roles.includes(slot.role))],
-    ['Can’t serve, other roles', people.filter((m) => m.conflicts.length > 0 && !m.roles.includes(slot.role))],
-  ] as const;
-  const assigned = people.find((m) => m.id === slot.memberId);
+  const assigned = data.members.find((m) => m.id === slot.memberId);
+  const conflicts = assigned ? conflictsFor(assigned.id, service, data) : [];
   const otherRoles = service.slots
     .filter((x) => x.id !== slot.id && x.memberId && x.memberId === slot.memberId)
     .map((x) => x.role);
@@ -146,29 +138,17 @@ function SlotRow({ slot, service, data, onAssign, onRemove }: {
     <tr>
       <th scope="row"><label htmlFor={id}>{slot.role}</label></th>
       <td>
-        <select
+        <MemberSelect
           id={id}
-          className={assigned ? '' : 'open'}
-          value={assigned?.id ?? ''}
           aria-describedby={`${id}-note`}
-          onChange={(e) => onAssign(e.target.value || null)}
-        >
-          <option value="">Open</option>
-          {groups.map(([label, list]) =>
-            list.length > 0 && (
-              <optgroup key={label} label={label}>
-                {list.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}{m.conflicts.length > 0 && ` (${m.conflicts.join('; ')})`}
-                  </option>
-                ))}
-              </optgroup>
-            ),
-          )}
-        </select>
+          slot={slot}
+          service={service}
+          data={data}
+          onAssign={onAssign}
+        />
         <div id={`${id}-note`} className="slot-notes">
-          {assigned && assigned.conflicts.length > 0 && (
-            <p className="warning">{assigned.name} is {assigned.conflicts.join(' and ')}.</p>
+          {assigned && conflicts.length > 0 && (
+            <p className="warning">{assigned.name} is {conflicts.join(' and ')}.</p>
           )}
           {assigned && !assigned.roles.includes(slot.role) && (
             <p className="hint">{slot.role} isn’t on {assigned.name}’s member profile.</p>

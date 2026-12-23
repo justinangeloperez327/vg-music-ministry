@@ -18,9 +18,10 @@ import {
   type Service,
 } from './model';
 import { sampleData } from './sample';
+import { TableView } from './Table';
 import { openStore, type Store } from './store';
 
-const VIEWS = { schedule: 'Schedule', members: 'Members', 'time-away': 'Time away' } as const;
+const VIEWS = { schedule: 'Schedule', table: 'Table', members: 'Members', 'time-away': 'Time away' } as const;
 type View = keyof typeof VIEWS;
 
 export type Panel =
@@ -211,6 +212,7 @@ export function App({ saved }: { saved: Partial<Ui> }) {
             actions={actions}
           />
         )}
+        {view === 'table' && <TableView data={data} now={now} actions={actions} />}
         {view === 'members' && <MembersView data={data} now={now} actions={actions} />}
         {view === 'time-away' && <AwayView data={data} today={today} actions={actions} />}
       </main>

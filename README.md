@@ -5,6 +5,7 @@ Scheduling for the Vision Generation music ministry: who is serving, on what dat
 ## What it does
 
 - **Schedule:** the next service drawn as a stage, then every service as a date and time card, grouped by month, or on a month calendar. Show everyone or one member.
+- **Table:** one month at a time, with a row for each service and a column for each role. Choose who serves right in the table.
 - **Lineups:** open a card to see a table of roles and who serves in each, assign members, add or remove roles, and copy the lineup as text for a group chat. A new service can repeat weekly.
 - **Conflict checks:** warns when a member is away or already serving at an overlapping time. It warns but doesn't block, so the leader decides.
 - **Members:** name, phone, email, roles and skill level, with search and a role filter.
@@ -41,6 +42,8 @@ To share a self-hosted version, add a server-backed `Store` there. The rest of t
 | `src/store.ts` | Saving and loading |
 | `src/App.tsx` | Navigation and shared actions |
 | `src/Schedule.tsx`, `src/Stage.tsx` | Schedule screen |
+| `src/Table.tsx` | Table screen |
+| `src/MemberSelect.tsx` | Member picker for one role, used in the table and lineup editor |
 | `src/ServicePanel.tsx`, `src/Forms.tsx` | Lineup editor and forms |
 | `src/People.tsx` | Members and time away screens |
 | `src/sample.ts` | Invented sample data |
