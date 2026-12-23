@@ -145,9 +145,13 @@ function ServiceList({ services, data, who, onOpen }: {
     const key = s.date.slice(0, 7);
     months.set(key, [...(months.get(key) ?? []), s]);
   }
-  return [...months].map(([key, list]) => (
-    <section key={key} className="month">
-      <h3>{formatDate(`${key}-01`, { month: 'long', year: 'numeric' })}</h3>
+  // The first two months start open. The rest open on request, so a full year stays easy to scan.
+  return [...months].map(([key, list], i) => (
+    <details key={key} className="month" open={i < 2}>
+      <summary>
+        <h3>{formatDate(`${key}-01`, { month: 'long', year: 'numeric' })}</h3>
+        <span>{list.length} {list.length === 1 ? 'service' : 'services'}</span>
+      </summary>
       <ul className="cards">
         {list.map((s) => (
           <li key={s.id}>
@@ -167,7 +171,7 @@ function ServiceList({ services, data, who, onOpen }: {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   ));
 }
 

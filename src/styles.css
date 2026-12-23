@@ -164,8 +164,23 @@ input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; margin: 0; fl
 .notice { padding-block: 12px; background: var(--blush); }
 .notice .wrap { display: block; }
 
-.month { margin-top: 32px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 14px; }
+.month { border-bottom: 1px solid var(--line); }
+.month[open] { padding-bottom: 28px; }
+.month summary { display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; }
+.month summary::-webkit-details-marker { display: none; }
+.month summary:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.month summary span { color: var(--soft); }
+.month summary::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin: 0 6px 0 auto;
+  border: solid var(--soft);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.month[open] summary::after { transform: rotate(225deg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 4px; }
 .cards li { display: grid; }
 .cards button {
   display: grid;
