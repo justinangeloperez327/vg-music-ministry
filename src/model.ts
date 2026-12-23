@@ -31,6 +31,8 @@ export const DEFAULT_LINEUP: Role[] = [
   'Acoustic guitar',
   'Backup vocal',
   'Backup vocal',
+  'Backup vocal',
+  'Backup vocal',
 ];
 
 /** Role names used by earlier versions, which saved data may still have. */
