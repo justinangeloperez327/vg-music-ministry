@@ -1,9 +1,11 @@
 import { conflictsFor, type Data, type Role, type Service, type Slot } from './model';
 
-/** Left to right across the back of the stage, as seen by the congregation. */
+/** Where each role stands, left to right as the congregation sees it. */
 const BACK: Role[] = [
-  'Keyboard', 'Strings', 'Acoustic guitar', 'Rhythm guitar', 'Drums', 'Percussion', 'Brass or woodwind', 'Lead guitar', 'Bass guitar',
+  'Acoustic guitar', 'Drums', 'Keyboard', 'Rhythm guitar', 'Percussion', 'Strings', 'Brass or woodwind',
 ];
+const FRONT: Role[] = ['Bass guitar', 'Lead vocal', '2nd lead vocal', 'Lead guitar'];
+const SIDE: Role[] = ['Backup vocal'];
 
 const guitar = (
   <>
@@ -44,24 +46,23 @@ export function Stage({ service, data, onOpen }: {
   data: Data;
   onOpen(): void;
 }) {
-  const back = service.slots
-    .filter((s) => BACK.includes(s.role))
-    .sort((a, b) => BACK.indexOf(a.role) - BACK.indexOf(b.role));
-  const front = service.slots.filter((s) => !BACK.includes(s.role));
-  // The leads stand in the middle of the vocal line.
-  const leads = front.filter((s) => s.role !== 'Backup vocal');
-  const backing = front.filter((s) => s.role === 'Backup vocal');
-  const half = Math.ceil(backing.length / 2);
-  const row = (slots: Slot[]) =>
-    slots.length > 0 && (
-      <ul>
+  const line = (label: string, roles: Role[]) => {
+    const slots = service.slots
+      .filter((s) => roles.includes(s.role))
+      .sort((a, b) => roles.indexOf(a.role) - roles.indexOf(b.role));
+    return slots.length > 0 && (
+      <ul aria-label={label}>
         {slots.map((s) => <Spot key={s.id} slot={s} service={service} data={data} onOpen={onOpen} />)}
       </ul>
     );
+  };
   return (
     <div className="stage">
-      {row(back)}
-      {row([...backing.slice(0, half), ...leads, ...backing.slice(half)])}
+      <div className="band">
+        {line('Back line', BACK)}
+        {line('Front line', FRONT)}
+      </div>
+      <div className="side">{line('Side line', SIDE)}</div>
       {service.slots.length === 0 && <p>No roles in this lineup yet.</p>}
     </div>
   );
