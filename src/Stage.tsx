@@ -2,7 +2,7 @@ import { conflictsFor, type Data, type Role, type Service, type Slot } from './m
 
 /** Left to right across the back of the stage, as seen by the congregation. */
 const BACK: Role[] = [
-  'Keys', 'Strings', 'Acoustic guitar', 'Drums', 'Percussion', 'Brass or woodwind', 'Electric guitar', 'Bass',
+  'Keyboard', 'Strings', 'Acoustic guitar', 'Rhythm guitar', 'Drums', 'Percussion', 'Brass or woodwind', 'Lead guitar', 'Bass guitar',
 ];
 
 const guitar = (
@@ -26,11 +26,13 @@ const mic = (
 );
 const ICONS: Record<Role, React.ReactNode> = {
   'Lead vocal': mic,
+  '2nd lead vocal': mic,
   'Backup vocal': mic,
-  Keys: <path d="M3 6h18v12H3zM9 6v12M15 6v12M7.5 6v6h3V6M13.5 6v6h3V6" />,
+  Keyboard: <path d="M3 6h18v12H3zM9 6v12M15 6v12M7.5 6v6h3V6M13.5 6v6h3V6" />,
   'Acoustic guitar': guitar,
-  'Electric guitar': guitar,
-  Bass: guitar,
+  'Lead guitar': guitar,
+  'Rhythm guitar': guitar,
+  'Bass guitar': guitar,
   Drums: drum,
   Percussion: drum,
   Strings: guitar,
@@ -46,9 +48,9 @@ export function Stage({ service, data, onOpen }: {
     .filter((s) => BACK.includes(s.role))
     .sort((a, b) => BACK.indexOf(a.role) - BACK.indexOf(b.role));
   const front = service.slots.filter((s) => !BACK.includes(s.role));
-  // The lead stands in the middle of the vocal line.
-  const leads = front.filter((s) => s.role === 'Lead vocal');
-  const backing = front.filter((s) => s.role !== 'Lead vocal');
+  // The leads stand in the middle of the vocal line.
+  const leads = front.filter((s) => s.role !== 'Backup vocal');
+  const backing = front.filter((s) => s.role === 'Backup vocal');
   const half = Math.ceil(backing.length / 2);
   const row = (slots: Slot[]) =>
     slots.length > 0 && (

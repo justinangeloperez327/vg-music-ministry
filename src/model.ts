@@ -1,11 +1,13 @@
 export const ROLES = [
   'Lead vocal',
-  'Backup vocal',
-  'Keys',
-  'Acoustic guitar',
-  'Electric guitar',
-  'Bass',
+  '2nd lead vocal',
   'Drums',
+  'Lead guitar',
+  'Rhythm guitar',
+  'Keyboard',
+  'Bass guitar',
+  'Acoustic guitar',
+  'Backup vocal',
   'Percussion',
   'Strings',
   'Brass or woodwind',
@@ -20,13 +22,24 @@ export type ServiceType = (typeof SERVICE_TYPES)[number];
 
 export const DEFAULT_LINEUP: Role[] = [
   'Lead vocal',
-  'Backup vocal',
-  'Backup vocal',
-  'Keys',
-  'Acoustic guitar',
-  'Bass',
+  '2nd lead vocal',
   'Drums',
+  'Lead guitar',
+  'Rhythm guitar',
+  'Keyboard',
+  'Bass guitar',
+  'Acoustic guitar',
+  'Backup vocal',
+  'Backup vocal',
 ];
+
+/** Role names used by earlier versions, which saved data may still have. */
+const RENAMED: Record<string, Role> = {
+  Keys: 'Keyboard',
+  Bass: 'Bass guitar',
+  'Electric guitar': 'Lead guitar',
+};
+const currentRole = (role: Role): Role => RENAMED[role] ?? role;
 
 export interface Member {
   id: string;
@@ -77,6 +90,20 @@ export type Collection = keyof Data;
 export type Item<C extends Collection> = Data[C][number];
 
 export const EMPTY: Data = { members: [], services: [], away: [] };
+
+/** Saved data with today's role names. */
+export const upgrade = (data: Data): Data => ({
+  ...data,
+  members: data.members.map((m) => ({ ...m, roles: [...new Set(m.roles.map(currentRole))] })),
+  services: data.services.map((s) => ({
+    ...s,
+    slots: s.slots.map((x) => ({ ...x, role: currentRole(x.role) })),
+  })),
+});
+
+/** Slots in the order of ROLES, whatever order they were added in. */
+export const inRoleOrder = (slots: Slot[]) =>
+  [...slots].sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role));
 
 export const newId = () =>
   Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -173,7 +200,7 @@ export const scheduleText = (s: Service, members: Member[]) => {
     serviceTitle(s),
     `${formatDate(s.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}, ${timeRange(s)}`,
     '',
-    ...s.slots.map((x) => `${x.role}: ${name(x.memberId)}`),
+    ...inRoleOrder(s.slots).map((x) => `${x.role}: ${name(x.memberId)}`),
     ...(s.notes.trim() ? ['', s.notes.trim()] : []),
   ].join('\n');
 };

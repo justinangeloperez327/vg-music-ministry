@@ -4,6 +4,7 @@ import { DeleteButton, Dialog } from './Dialog';
 import {
   conflictsFor,
   formatDate,
+  inRoleOrder,
   newId,
   ROLES,
   scheduleText,
@@ -21,6 +22,7 @@ export function ServicePanel({ service, data, actions }: {
   actions: Actions;
 }) {
   const [role, setRole] = useState<Role>('Backup vocal');
+  const [editingRoles, setEditingRoles] = useState(false);
   const [text, setText] = useState('');
   const roleId = useId();
   const setSlots = (slots: Slot[]) => void actions.put('services', { ...service, slots });
@@ -45,31 +47,53 @@ export function ServicePanel({ service, data, actions }: {
       </p>
       {service.notes && <p className="notes">{service.notes}</p>}
 
-      <h3>Lineup</h3>
-      {service.slots.length === 0 && <p>No roles yet. Add the first one below.</p>}
-      <ul className="slots">
-        {service.slots.map((slot) => (
-          <SlotRow
-            key={slot.id}
-            slot={slot}
-            service={service}
-            data={data}
-            onAssign={(memberId) =>
-              setSlots(service.slots.map((x) => (x.id === slot.id ? { ...x, memberId } : x)))
-            }
-            onRemove={() => setSlots(service.slots.filter((x) => x.id !== slot.id))}
-          />
-        ))}
-      </ul>
-      <div className="add-role">
-        <label htmlFor={roleId}>Another role</label>
-        <select id={roleId} value={role} onChange={(e) => setRole(e.target.value as Role)}>
-          {ROLES.map((r) => <option key={r}>{r}</option>)}
-        </select>
-        <button type="button" onClick={() => setSlots([...service.slots, { id: newId(), role, memberId: null }])}>
-          Add role
+      <div className="lineup-head">
+        <h3 id={`${roleId}-lineup`}>Lineup</h3>
+        <button type="button" className="quiet" aria-pressed={editingRoles} onClick={() => setEditingRoles(!editingRoles)}>
+          {editingRoles ? 'Done' : 'Change roles'}
         </button>
       </div>
+      {service.slots.length === 0 && <p>No roles yet. Choose “Change roles” to add the first one.</p>}
+      {service.slots.length > 0 && (
+        <table className="slots" aria-labelledby={`${roleId}-lineup`}>
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Who</th>
+              {editingRoles && <th scope="col"><span className="sr">Remove</span></th>}
+            </tr>
+          </thead>
+          <tbody>
+            {inRoleOrder(service.slots).map((slot) => (
+              <SlotRow
+                key={slot.id}
+                slot={slot}
+                service={service}
+                data={data}
+                onAssign={(memberId) =>
+                  setSlots(service.slots.map((x) => (x.id === slot.id ? { ...x, memberId } : x)))
+                }
+                onRemove={
+                  editingRoles
+                    ? () => setSlots(service.slots.filter((x) => x.id !== slot.id))
+                    : undefined
+                }
+              />
+            ))}
+          </tbody>
+        </table>
+      )}
+      {editingRoles && (
+        <div className="add-role">
+          <label htmlFor={roleId}>Another role</label>
+          <select id={roleId} value={role} onChange={(e) => setRole(e.target.value as Role)}>
+            {ROLES.map((r) => <option key={r}>{r}</option>)}
+          </select>
+          <button type="button" onClick={() => setSlots([...service.slots, { id: newId(), role, memberId: null }])}>
+            Add role
+          </button>
+        </div>
+      )}
 
       {text && (
         <div className="field">
@@ -100,7 +124,7 @@ function SlotRow({ slot, service, data, onAssign, onRemove }: {
   service: Service;
   data: Data;
   onAssign(memberId: string | null): void;
-  onRemove(): void;
+  onRemove?: () => void;
 }) {
   const id = useId();
   const people = [...data.members]
@@ -119,38 +143,44 @@ function SlotRow({ slot, service, data, onAssign, onRemove }: {
     .map((x) => x.role);
 
   return (
-    <li>
-      <label htmlFor={id}>{slot.role}</label>
-      <select
-        id={id}
-        className={assigned ? '' : 'open'}
-        value={assigned?.id ?? ''}
-        aria-describedby={`${id}-note`}
-        onChange={(e) => onAssign(e.target.value || null)}
-      >
-        <option value="">Open</option>
-        {groups.map(([label, list]) =>
-          list.length > 0 && (
-            <optgroup key={label} label={label}>
-              {list.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}{m.conflicts.length > 0 && ` (${m.conflicts.join('; ')})`}
-                </option>
-              ))}
-            </optgroup>
-          ),
-        )}
-      </select>
-      <button type="button" className="quiet" aria-label={`Remove ${slot.role}`} onClick={onRemove}>Remove</button>
-      <div id={`${id}-note`} className="slot-notes">
-        {assigned && assigned.conflicts.length > 0 && (
-          <p className="warning">{assigned.name} is {assigned.conflicts.join(' and ')}.</p>
-        )}
-        {assigned && !assigned.roles.includes(slot.role) && (
-          <p className="hint">{slot.role} isn’t on {assigned.name}’s member profile.</p>
-        )}
-        {otherRoles.length > 0 && <p className="hint">Also on {otherRoles.join(' and ').toLowerCase()} here.</p>}
-      </div>
-    </li>
+    <tr>
+      <th scope="row"><label htmlFor={id}>{slot.role}</label></th>
+      <td>
+        <select
+          id={id}
+          className={assigned ? '' : 'open'}
+          value={assigned?.id ?? ''}
+          aria-describedby={`${id}-note`}
+          onChange={(e) => onAssign(e.target.value || null)}
+        >
+          <option value="">Open</option>
+          {groups.map(([label, list]) =>
+            list.length > 0 && (
+              <optgroup key={label} label={label}>
+                {list.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}{m.conflicts.length > 0 && ` (${m.conflicts.join('; ')})`}
+                  </option>
+                ))}
+              </optgroup>
+            ),
+          )}
+        </select>
+        <div id={`${id}-note`} className="slot-notes">
+          {assigned && assigned.conflicts.length > 0 && (
+            <p className="warning">{assigned.name} is {assigned.conflicts.join(' and ')}.</p>
+          )}
+          {assigned && !assigned.roles.includes(slot.role) && (
+            <p className="hint">{slot.role} isn’t on {assigned.name}’s member profile.</p>
+          )}
+          {otherRoles.length > 0 && <p className="hint">Also on {otherRoles.join(' and ').toLowerCase()} here.</p>}
+        </div>
+      </td>
+      {onRemove && (
+        <td>
+          <button type="button" className="quiet" aria-label={`Remove ${slot.role}`} onClick={onRemove}>Remove</button>
+        </td>
+      )}
+    </tr>
   );
 }

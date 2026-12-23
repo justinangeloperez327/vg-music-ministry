@@ -10,6 +10,7 @@ import {
   openCount,
   scheduleText,
   servicesDuring,
+  upgrade,
   type Data,
   type Service,
 } from './model';
@@ -17,10 +18,10 @@ import { sampleData } from './sample';
 
 const service = (id: string, date: string, start: string, end: string, memberId: string | null = null): Service => ({
   id, date, start, end, type: 'Sunday service', name: '', notes: '',
-  slots: [{ id: `${id}-1`, role: 'Keys', memberId }],
+  slots: [{ id: `${id}-1`, role: 'Keyboard', memberId }],
 });
 const data = (services: Service[], away: Data['away'] = []): Data => ({
-  members: [{ id: 'ana', name: 'Ana', phone: '', email: '', roles: ['Keys'], skill: 'Advanced' }],
+  members: [{ id: 'ana', name: 'Ana', phone: '', email: '', roles: ['Keyboard'], skill: 'Advanced' }],
   services,
   away,
 });
@@ -89,7 +90,7 @@ it('writes a service as plain text', () => {
   const s = service('a', '2027-01-03', '09:00', '11:00', 'ana');
   s.slots.push({ id: 'a-2', role: 'Drums', memberId: null });
   expect(scheduleText(s, data([]).members)).toBe(
-    'Sunday service\nSunday, January 3, 2027, 9:00 AM to 11:00 AM\n\nKeys: Ana\nDrums: open',
+    'Sunday service\nSunday, January 3, 2027, 9:00 AM to 11:00 AM\n\nDrums: open\nKeyboard: Ana',
   );
   expect(openCount(s)).toBe(1);
 });
@@ -99,4 +100,13 @@ it('sample data shows an open spot and a conflict', () => {
   expect(d.services.some((s) => openCount(s) > 0)).toBe(true);
   expect(d.services.some((s) => conflictCount(s, d) > 0)).toBe(true);
   expect(d.services.every((s) => s.date >= '2026-12-22')).toBe(true);
+});
+
+it('renames roles saved by earlier versions', () => {
+  const old = data([service('a', '2027-01-03', '09:00', '11:00', 'ana')]);
+  old.services[0]!.slots[0]!.role = 'Keys' as never;
+  old.members[0]!.roles = ['Electric guitar', 'Lead guitar', 'Drums'] as never;
+  const now = upgrade(old);
+  expect(now.services[0]!.slots[0]).toMatchObject({ role: 'Keyboard', memberId: 'ana' });
+  expect(now.members[0]!.roles).toEqual(['Lead guitar', 'Drums']);
 });

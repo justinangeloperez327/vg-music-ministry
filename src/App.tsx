@@ -9,6 +9,7 @@ import {
   newId,
   nextWeekday,
   toIso,
+  upgrade,
   type Away,
   type Collection,
   type Data,
@@ -63,7 +64,7 @@ export function App({ saved }: { saved: Partial<Ui> }) {
   latestUi.current = ui;
 
   useEffect(() => {
-    void openStore({ data: setData, problem: setProblem }).then((s) => (store.current = s));
+    void openStore({ data: (d) => setData(upgrade(d)), problem: setProblem }).then((s) => (store.current = s));
     window.claude?.hot?.snapshot?.(() => latestUi.current);
     const onHash = () => setView(viewFromHash());
     const clock = setInterval(() => setNow(new Date()), 60_000);

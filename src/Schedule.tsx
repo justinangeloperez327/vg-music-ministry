@@ -128,7 +128,7 @@ function Status({ service, data }: { service: Service; data: Data }) {
   return (
     <span className="status">
       {conflicts > 0 && <span className="tag conflict">{conflicts} {conflicts === 1 ? 'conflict' : 'conflicts'}</span>}
-      {open > 0 && <span className="tag">{open} open</span>}
+      {open > 0 && <span className="tag">{open === service.slots.length ? 'Nobody assigned' : `${open} open`}</span>}
       {open === 0 && conflicts === 0 && service.slots.length > 0 && <span className="full">Full lineup</span>}
     </span>
   );
@@ -148,28 +148,21 @@ function ServiceList({ services, data, who, onOpen }: {
   return [...months].map(([key, list]) => (
     <section key={key} className="month">
       <h3>{formatDate(`${key}-01`, { month: 'long', year: 'numeric' })}</h3>
-      <ul className="services">
+      <ul className="cards">
         {list.map((s) => (
           <li key={s.id}>
             <button type="button" onClick={() => onOpen(s)}>
               <span className="date">
-                <b>{toDate(s.date).getDate()}</b> {formatDate(s.date, { weekday: 'short' })}
+                <span>{formatDate(s.date, { weekday: 'short' })}</span>
+                <b>{toDate(s.date).getDate()}</b>
+                <span>{formatDate(s.date, { month: 'short' })}</span>
               </span>
               <span className="what">
-                <strong>{serviceTitle(s)}</strong>
-                <span>{timeRange(s)}</span>
+                <strong>{timeRange(s)}</strong>
+                <span>{serviceTitle(s)}</span>
+                {who && <span>{s.slots.filter((x) => x.memberId === who).map((x) => x.role).join(', ')}</span>}
+                <Status service={s} data={data} />
               </span>
-              <span className="names">
-                {s.slots.filter((x) => x.memberId).map((x) => {
-                  const name = data.members.find((m) => m.id === x.memberId)?.name;
-                  return name && (
-                    <span key={x.id} className={x.memberId === who ? 'me' : ''}>
-                      {name} <small>{x.role}</small>
-                    </span>
-                  );
-                })}
-              </span>
-              <Status service={s} data={data} />
             </button>
           </li>
         ))}

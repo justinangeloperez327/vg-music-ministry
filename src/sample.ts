@@ -3,16 +3,18 @@ import { addDays, DEFAULT_LINEUP, nextWeekday, type Data, type Role, type Servic
 /** Invented members and services, dated from today, to show how the app works. */
 export const sampleData = (today: string): Data => {
   const people: [string, Role[], Data['members'][number]['skill']][] = [
-    ['Grace Villanueva', ['Lead vocal', 'Backup vocal'], 'Advanced'],
-    ['Paolo Mercado', ['Lead vocal', 'Acoustic guitar'], 'Advanced'],
-    ['Hannah Lim', ['Backup vocal', 'Lead vocal'], 'Intermediate'],
+    ['Grace Villanueva', ['Lead vocal', '2nd lead vocal'], 'Advanced'],
+    ['Paolo Mercado', ['2nd lead vocal', 'Lead vocal', 'Acoustic guitar'], 'Advanced'],
+    ['Hannah Lim', ['Backup vocal', '2nd lead vocal'], 'Intermediate'],
     ['Joy Santiago', ['Backup vocal'], 'Beginner'],
-    ['Daniel Cruz', ['Keys'], 'Advanced'],
-    ['Miriam Tan', ['Keys', 'Backup vocal'], 'Intermediate'],
-    ['Caleb Ramos', ['Acoustic guitar', 'Electric guitar'], 'Intermediate'],
-    ['Noel Aquino', ['Bass'], 'Intermediate'],
+    ['Daniel Cruz', ['Keyboard'], 'Advanced'],
+    ['Miriam Tan', ['Keyboard', 'Backup vocal'], 'Intermediate'],
+    ['Caleb Ramos', ['Rhythm guitar', 'Lead guitar'], 'Intermediate'],
+    ['Noel Aquino', ['Bass guitar'], 'Intermediate'],
     ['Joshua Dizon', ['Drums', 'Percussion'], 'Advanced'],
     ['Leah Navarro', ['Strings', 'Backup vocal'], 'Beginner'],
+    ['Marco Reyes', ['Lead guitar'], 'Advanced'],
+    ['Ruth Garcia', ['Acoustic guitar'], 'Intermediate'],
   ];
   const members = people.map(([name, roles, skill], i) => ({
     id: `sample-m${i}`,
@@ -45,11 +47,11 @@ export const sampleData = (today: string): Data => {
   return {
     members,
     services: [
-      service(0, { ...morning, date: sunday }, [0, 2, 3, 4, 6, 7, 8]),
-      service(1, { type: 'Midweek service', name: '', date: wednesday, start: '19:00', end: '20:30' }, [1, 5, null, 4, 6, 7, null]),
-      service(2, { ...morning, date: addDays(sunday, 7) }, [1, 0, 2, 5, 6, 7, 8]),
-      service(3, { type: 'Special event', name: 'Youth night', date: addDays(sunday, 13), start: '18:00', end: '20:00' }, [2, 3, null, null, 1, null, 8]),
-      service(4, { ...morning, date: addDays(sunday, 14) }, [0, null, 3, 4, null, 7, 8]),
+      service(0, { ...morning, date: sunday }, [0, 1, 8, 10, 6, 4, 7, 11, 2, 3]),
+      service(1, { type: 'Midweek service', name: '', date: wednesday, start: '19:00', end: '20:30' }, [1, null, null, 10, 6, 4, 7, 11, 5, null]),
+      service(2, { ...morning, date: addDays(sunday, 7) }, [1, 0, 8, 10, 6, 5, 7, 11, 2, 3]),
+      service(3, { type: 'Special event', name: 'Youth night', date: addDays(sunday, 13), start: '18:00', end: '20:00' }, [1, 2, 8, null, 6, null, null, 11, 3, null]),
+      service(4, { ...morning, date: addDays(sunday, 14) }, [0, null, 8, 10, 6, 4, 7, null, 3, null]),
     ],
     away: [
       { id: 'sample-a0', memberId: 'sample-m6', from: addDays(sunday, 5), to: addDays(sunday, 9), reason: 'Family trip', sample: true },

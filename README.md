@@ -4,8 +4,8 @@ Scheduling for the Vision Generation music ministry: who is serving, on what dat
 
 ## What it does
 
-- **Schedule:** the next service drawn as a stage, then every service as a list or a month calendar. Show everyone or one member.
-- **Lineups:** assign members to roles, add or remove roles, and copy the lineup as text for a group chat. A new service can repeat weekly.
+- **Schedule:** the next service drawn as a stage, then every service as a date and time card, grouped by month, or on a month calendar. Show everyone or one member.
+- **Lineups:** open a card to see a table of roles and who serves in each, assign members, add or remove roles, and copy the lineup as text for a group chat. A new service can repeat weekly.
 - **Conflict checks:** warns when a member is away or already serving at an overlapping time. It warns but doesn't block, so the leader decides.
 - **Members:** name, phone, email, roles and skill level, with search and a role filter.
 - **Time away:** days a member can't serve, with any services they are already on.
